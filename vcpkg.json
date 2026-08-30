@@ -1,0 +1,9 @@
+{
+  "name": "hibergui-libcpp",
+  "version-string": "1.0.0",
+  "port-version": 0,
+  "dependencies": [
+    "nlohmann-json",
+    "webview2"
+  ]
+}
