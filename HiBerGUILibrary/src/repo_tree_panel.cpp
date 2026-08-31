@@ -89,6 +89,7 @@ QString originalNameFromPointer(const QString& pointerPath)
 RepoTreePanel::RepoTreePanel(QWidget* parent)
     : QWidget(parent)
 {
+    skipDirs_ = { QStringLiteral(".git") };
     tree_ = new QTreeWidget(this);
     tree_->setHeaderLabels({ QString::fromUtf8("\u6587\u4ef6"),
         QString::fromUtf8("\u7c7b\u578b") });
@@ -330,22 +331,22 @@ void RepoTreePanel::restoreExpandedPaths(QTreeWidgetItem* item,
     }
 }
 
+void RepoTreePanel::setSkipDirs(const QStringList& dirs)
+{
+    skipDirs_ = dirs;
+    refresh();
+}
+
 void RepoTreePanel::addDirectoryTree(QTreeWidgetItem* parent, const QDir& dir,
     const QString& dirRel)
 {
-    static const QStringList skipDirs = {
-        QStringLiteral(".git"), QStringLiteral(".NSUM"),
-        QStringLiteral(".rule"), QStringLiteral("branch_config"),
-        QStringLiteral(".overrides"),
-    };
-
     // 目录恒在文件之上: 真实目录 → 继承/删除虚拟项 → 真实文件
     const auto dirs = dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
     const auto files = dir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
 
     for (const auto& fi : dirs) {
         const QString name = fi.fileName();
-        if (skipDirs.contains(name)) continue;
+        if (skipDirs_.contains(name)) continue;
         auto* item = new QTreeWidgetItem(parent);
         item->setText(0, name);
         item->setText(1, QString::fromUtf8("\u76ee\u5f55"));
@@ -589,7 +590,7 @@ void RepoTreePanel::dragEnterEvent(QDragEnterEvent* event)
         event->acceptProposedAction();
         return;
     }
-    if (event->mimeData()->hasFormat(QStringLiteral("application/x-nsum-repo-items"))) {
+    if (event->mimeData()->hasFormat(QStringLiteral("application/x-hibergui-repo-items"))) {
         event->acceptProposedAction();
         return;
     }
@@ -663,9 +664,9 @@ void RepoTreePanel::dropEvent(QDropEvent* event)
         event->position().toPoint());
 
     if (event->mimeData()->hasFormat(
-            QStringLiteral("application/x-nsum-repo-items"))) {
+            QStringLiteral("application/x-hibergui-repo-items"))) {
         QByteArray data = event->mimeData()->data(
-            QStringLiteral("application/x-nsum-repo-items"));
+            QStringLiteral("application/x-hibergui-repo-items"));
         QStringList rels = QString::fromUtf8(data).split(
             QLatin1Char('\n'), Qt::SkipEmptyParts);
         QTreeWidgetItem* item = tree_->itemAt(vp);
@@ -1096,7 +1097,7 @@ bool RepoTreePanel::eventFilter(QObject* watched, QEvent* event)
                 if (!rels.isEmpty()) {
                     auto* mime = new QMimeData;
                     mime->setData(
-                        QStringLiteral("application/x-nsum-repo-items"),
+                        QStringLiteral("application/x-hibergui-repo-items"),
                         rels.join(QLatin1Char('\n')).toUtf8());
                     auto* drag = new QDrag(tree_);
                     drag->setMimeData(mime);

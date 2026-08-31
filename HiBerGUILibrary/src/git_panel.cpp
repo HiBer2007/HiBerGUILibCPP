@@ -269,7 +269,7 @@ void GitPanel::runGitAsync(const QStringList& args, int timeoutMs,
     auto* proc = new QProcess(this);
     proc->setWorkingDirectory(QString::fromStdString(repoPath_));
     proc->setProcessChannelMode(QProcess::MergedChannels);
-    proc->setProperty("_nsumTimeoutMs", timeoutMs);
+    proc->setProperty("_hiberguiTimeoutMs", timeoutMs);
 
     connect(proc, &QProcess::readyReadStandardOutput, this, [this, proc]() {
         const QByteArray data = proc->readAllStandardOutput();
@@ -287,7 +287,7 @@ void GitPanel::runGitAsync(const QStringList& args, int timeoutMs,
         QString errMsg = tail;
         if (status == QProcess::CrashExit) {
             // git 正常执行不会 CrashExit: 由超时 kill 触发 (或进程崩溃)
-            const int tmo = proc->property("_nsumTimeoutMs").toInt();
+            const int tmo = proc->property("_hiberguiTimeoutMs").toInt();
             errMsg = tmo > 0
                 ? QStringLiteral("git process killed after %1 ms (timeout or crash)").arg(tmo)
                 : QStringLiteral("git process terminated abnormally (crashed)");

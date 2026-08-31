@@ -1,4 +1,4 @@
-#include "web_code_editor.h"
+﻿#include "web_code_editor.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -412,7 +412,7 @@ ed.addEventListener('keydown',e=>{
   }
 });
 // 消息处理: 命名为全局 handler, 供 HTML 立即注册 / 轮询重试 / C++ 注入 三方复用
-window.__nsumHandler = function(e){
+window.__hiberguiHandler = function(e){
   // C++ 侧 PostWebMessageAsJson 发送后 e.data 已是对象 (JSON 解析);
   // 页面自身 postMessage 传字符串时 e.data 为字符串 -> 兼容两种
   let m = (typeof e.data === 'string') ? JSON.parse(e.data) : e.data;
@@ -438,9 +438,9 @@ window.__nsumHandler = function(e){
 };
 function tryReg(){
   if(window.chrome&&window.chrome.webview){
-    if(!window.__nsumReg){
-      window.__nsumReg=true;
-      window.chrome.webview.addEventListener('message',window.__nsumHandler);
+    if(!window.__hiberguiReg){
+      window.__hiberguiReg=true;
+      window.chrome.webview.addEventListener('message',window.__hiberguiHandler);
     }
     send({t:'ready'});
     return true;
@@ -519,7 +519,7 @@ void WebCodeEditor::ensureWebView()
     }
     impl_->creating = true;
     const QString userData = QDir::tempPath()
-        + QStringLiteral("/NSUM-webeditor-%1")
+        + QStringLiteral("/HiBerGUI-webeditor-%1")
               .arg(QCoreApplication::applicationPid());
     const auto cb = ComPtr<
         ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
@@ -612,9 +612,9 @@ void WebCodeEditor::onNavigationCompleted(bool ok)
             QPointer<WebCodeEditor> editor_;
         };
         impl_->webview->ExecuteScript(
-            L"if(!window.__nsumReg&&window.chrome&&window.chrome.webview){"
-            L"window.__nsumReg=true;"
-            L"window.chrome.webview.addEventListener('message',window.__nsumHandler);"
+            L"if(!window.__hiberguiReg&&window.chrome&&window.chrome.webview){"
+            L"window.__hiberguiReg=true;"
+            L"window.chrome.webview.addEventListener('message',window.__hiberguiHandler);"
             L"window.chrome.webview.postMessage({t:'pong'});"
             L"document.title='INJECTED';}",
             ComPtr<ICoreWebView2ExecuteScriptCompletedHandler>(

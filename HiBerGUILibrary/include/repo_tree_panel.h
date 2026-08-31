@@ -52,6 +52,8 @@ public:
         const QMap<QString, QString>& relToResolver, bool rebuild = true);
     // 额外视为配置文件的相对路径集合 (用户标记), 参与 ConfigFile 类型判定
     void setExtraConfigFiles(const QSet<QString>& rels);
+    // 树构建时跳过的目录名 (默认仅 ".git"); 宿主可将自身内部目录加入
+    void setSkipDirs(const QStringList& dirs);
     void refresh();
     QString rootPath() const { return rootPath_; }
     QString pointerDir() const { return pointerDir_; }
@@ -105,6 +107,7 @@ private:
     QMap<QString, QString> pointerFiles_;
     QMap<QString, QString> pointerResolvers_;
     QSet<QString> extraConfigFiles_;
+    QStringList skipDirs_;
 
     QStringList clipPaths_;
     bool clipIsCut_ = false;

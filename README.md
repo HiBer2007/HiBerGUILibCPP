@@ -1,4 +1,4 @@
-# HiBerGUILibCPP — HiBer2007 系列软件通用 GUI 组件库（整体）
+﻿# HiBerGUILibCPP — HiBer2007 系列软件通用 GUI 组件库（整体）
 
 > HiBerGUILibrary（基础 GUI 组件）与 HiBerGUIWebView2（WebView2 框架组件）的
 > 统一代码仓库，两者视为一个整体发布。
@@ -108,7 +108,7 @@ cmake --build build --config Debug
 
 ## 在 HiBer2007 主工程中的使用
 
-主工程（NeoServerUpdateModpack）以 **git submodule** 引用本仓库
+宿主工程以 **git submodule** 引用本仓库
 （`modules/HiBerGUILibCPP`），构建时 `add_subdirectory` 直接获得两个库。
 `EditorDemo` 演示 EXE 同时链接两库对比 Qt/Web 版编辑器。
 
